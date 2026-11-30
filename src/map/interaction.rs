@@ -63,7 +63,7 @@ struct MapCursorInteractionParam<'w, 's> {
     ui_blockers: Query<
         'w,
         's,
-        (&'static GlobalTransform, &'static ComputedNode),
+        (&'static UiGlobalTransform, &'static ComputedNode),
         With<crate::ui::UiBlockMapInteraction>,
     >,
     minimap_state: Option<Res<'w, crate::ui::minimap::MinimapState>>,
@@ -102,25 +102,15 @@ fn handle_tile_hover_and_click(params: MapCursorInteractionParam) {
     let is_minimap_dragging = minimap_state.as_ref().is_some_and(|s| s.is_dragging);
 
     // UIブロッカー要素（上部バー、情報パネル、アクションボタン、ミニマップ等）の上にカーソルがあるか動的に判定
+    let physical_cursor_pos = window
+        .physical_cursor_position()
+        .unwrap_or(cursor_pos * window.scale_factor());
     let is_over_ui = is_minimap_dragging
-        || ui_blockers.iter().any(|(gt, computed_node)| {
+        || ui_blockers.iter().any(|(ui_gt, computed_node)| {
             let size = computed_node.size();
-            if size.x <= 0.0 || size.y <= 0.0 {
-                return false;
-            }
-
-            let translation = gt.translation();
-            let half_w = size.x * 0.5;
-            let half_h = size.y * 0.5;
-            let min_x = translation.x - half_w;
-            let max_x = translation.x + half_w;
-            let min_y = translation.y - half_h;
-            let max_y = translation.y + half_h;
-
-            cursor_pos.x >= min_x
-                && cursor_pos.x <= max_x
-                && cursor_pos.y >= min_y
-                && cursor_pos.y <= max_y
+            size.x > 0.0
+                && size.y > 0.0
+                && computed_node.contains_point(*ui_gt, physical_cursor_pos)
         });
 
     if is_over_ui {

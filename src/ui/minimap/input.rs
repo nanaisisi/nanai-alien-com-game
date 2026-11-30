@@ -15,7 +15,7 @@ pub fn handle_minimap_interaction_system(
     map_grid: Res<MapGrid>,
     image_query: Query<
         (
-            &GlobalTransform,
+            &UiGlobalTransform,
             &ComputedNode,
             Option<&bevy::ui::Pressed>,
             &bevy::ui::RelativeCursorPosition,
@@ -27,14 +27,14 @@ pub fn handle_minimap_interaction_system(
     let Ok(window) = windows.single() else {
         return;
     };
-    let Ok((gt, computed_node, pressed, rel_cursor)) = image_query.single() else {
+    let Ok((ui_gt, computed_node, pressed, rel_cursor)) = image_query.single() else {
         return;
     };
     let Ok(mut map_cam) = camera_query.single_mut() else {
         return;
     };
 
-    let Some(cursor_pos) = window.cursor_position() else {
+    let Some(physical_cursor_pos) = window.physical_cursor_position() else {
         minimap_state.is_dragging = false;
         return;
     };
@@ -44,17 +44,9 @@ pub fn handle_minimap_interaction_system(
         return;
     }
 
-    // ノードの左上と右下のスクリーン座標（Bevy UI GlobalTransformはノードの中心）
-    let center = gt.translation().truncate();
-    let min = center - size * 0.5;
-    let max = center + size * 0.5;
-
     // カーソルがミニマップ画像領域内にあるかどうかの判定
-    let is_inside = rel_cursor.normalized.is_some()
-        || (cursor_pos.x >= min.x
-            && cursor_pos.x <= max.x
-            && cursor_pos.y >= min.y
-            && cursor_pos.y <= max.y);
+    let is_inside =
+        rel_cursor.cursor_over() || computed_node.contains_point(*ui_gt, physical_cursor_pos);
 
     // ミニマップ上でクリック（またはタップ）された瞬間に追随状態を開始
     if pressed.is_some() || (mouse_button.just_pressed(MouseButton::Left) && is_inside) {
@@ -68,15 +60,15 @@ pub fn handle_minimap_interaction_system(
 
     // 左ボタンを押している間（クリック中・ドラッグ中・長押し中）、視点中心をカーソル位置へ追随
     if minimap_state.is_dragging && mouse_button.pressed(MouseButton::Left) {
-        // RelativeCursorPosition::normalized (0.0..1.0) が取得できれば優先して使用。
-        // ミニマップ枠外へ少し出た場合でも cursor_pos と min/size から正確にクランプ計算。
-        let (norm_x, norm_y) = if let Some(normalized) = rel_cursor.normalized {
-            (normalized.x.clamp(0.0, 1.0), normalized.y.clamp(0.0, 1.0))
-        } else {
-            let nx = ((cursor_pos.x - min.x) / size.x).clamp(0.0, 1.0);
-            let ny = ((cursor_pos.y - min.y) / size.y).clamp(0.0, 1.0);
-            (nx, ny)
+        // RelativeCursorPosition::normalized は (-0.5..0.5) 範囲（中心が (0, 0)）のため +0.5 して 0.0..1.0 に変換
+        let Some(normalized) = rel_cursor
+            .normalized
+            .or_else(|| computed_node.normalize_point(*ui_gt, physical_cursor_pos))
+        else {
+            return;
         };
+        let norm_x = (normalized.x + 0.5).clamp(0.0, 1.0);
+        let norm_y = (normalized.y + 0.5).clamp(0.0, 1.0);
 
         let map_w = if map_grid.width > 0 {
             map_grid.width

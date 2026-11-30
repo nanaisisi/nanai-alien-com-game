@@ -63,7 +63,7 @@ pub fn setup_minimap_ui(
     minimap_state.texture_handle = Some(texture_handle.clone());
     minimap_state.needs_update = true;
 
-    // 右下に配置するミニマップコンテナ（ターン終了ボタンの上）
+    // 右下に配置するミニマップコンテナ（ターン終了ボタン＋操作ガイドバーの上: 24 + ~28 + 8 + 56 + 16 = 132px）
     commands
         .spawn((
             MinimapRoot,
@@ -71,7 +71,7 @@ pub fn setup_minimap_ui(
             GlobalZIndex(25),
             Node {
                 position_type: PositionType::Absolute,
-                bottom: Val::Px(96.0),
+                bottom: Val::Px(132.0),
                 right: Val::Px(24.0),
                 width: Val::Px(MINIMAP_WIDTH + 16.0),
                 height: Val::Px(MINIMAP_HEIGHT + 44.0),

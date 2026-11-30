@@ -45,7 +45,7 @@ docs/
 │   └── specs/                              # 師団直協・高級装甲兵器仕様書（2件）
 │       ├── AVIATION_ASSETS_AND_DOCTRINE.md # 師団直協航空アセット運用仕様書
 │       └── HIGH_TIER_BIPEDAL_COMBAT_WALKER.md # 二脚歩行戦闘車両仕様書
-├── specs/                                  # 共通システム確定・基本仕様書（18件）
+├── specs/                                  # 共通システム確定・基本仕様書（19件）
 │   ├── ALIEN_ECOLOGY_AND_NEST_SYSTEM.md    # エイリアン生態ライフサイクル・巣窟（Nest）運用仕様書
 │   ├── CHASSIS_AND_MODULE_CATALOG.md       # 初期モジュール・基本車台実数値カタログ仕様書
 │   ├── COMBAT_RESOLUTION_AND_CASUALTY.md   # 戦闘解決・部隊損耗および弾薬消費計算仕様書
@@ -55,6 +55,7 @@ docs/
 │   ├── FOG_OF_WAR_AND_RECON_SYSTEM.md      # 戦場の霧・索敵・視界システム仕様書
 │   ├── INDUSTRIAL_AND_TECH_TREE_SYSTEM.md  # 産業システムおよび技術ツリー試案仕様書
 │   ├── LAND_USE_SYSTEM.md                  # 土地利用・開発システム仕様書
+│   ├── MAP_LENS_AND_OVERLAY_SYSTEM.md      # マップ表示形式・レンズ＆オーバーレイシステム仕様書
 │   ├── REBELLION_AND_LOYALTY_DYNAMICS.md   # 反乱・忠誠度・出身地別反乱力学仕様書
 │   ├── RESOURCE_ECONOMY_SYSTEM.md          # 資源・経済・サプライチェーン体系目録
 │   ├── RESOURCE_ITEM_DICTIONARY.md         # 資源・部品・弾薬マスター定義書（物理データ辞書）
@@ -217,6 +218,10 @@ docs/
   - 地形・水系（河川・塩分濃度）と土地利用の適性マトリクスおよび淡水灌漑ボーナス。
   - Tier 0（未開地）からTier 4（要塞中枢複合）への段階的発展と、地目転換（解体・再整地ラグ、スクラップ回収、Tierリセット）。
   - 隣接シナジー（集積経済）と公害・エイリアン刺激フリクション、およびBevy ECS実装用データ構造（`LandZoning`, `TileDevelopment`）。
+- **[specs/MAP_LENS_AND_OVERLAY_SYSTEM.md](./specs/MAP_LENS_AND_OVERLAY_SYSTEM.md)**：マップ表示形式・レンズ＆オーバーレイシステム仕様書
+  - Civ式一時切替とParadox式複数重ね合わせを統合した4層構造（ベース表現・排他プライマリレンズ8種・ネットワーク/範囲オーバーレイ・記号/ユニットフィルタ）。
+  - 組み込み4プリセット＋カスタムピン留め2枠、および操作コンテキスト自動切替・数値ラベル自動退避ルール。
+  - 5段階索敵（FoW）による情報減衰マトリクス、単一タイル戦術マップ専用レンズ、ミニマップ連動（同期／固定）およびBevy ECS実装データ構造（`MapDisplaySettings`）。
 - **[specs/REBELLION_AND_LOYALTY_DYNAMICS.md](./specs/REBELLION_AND_LOYALTY_DYNAMICS.md)**：反乱・忠誠度・出身地別反乱力学仕様書
   - 単なる乱数暴動を排し、「独立派（Secessionist）」と「反独立・本国維持派（Loyalist）」の政治二極化をモデル化。
   - 軍団・部隊人員の出身地構成（本国直轄地、安定開拓州、辺境採掘地、被占領地）に基づく忠誠度・抗命リスク。
