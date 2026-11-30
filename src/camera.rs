@@ -7,6 +7,8 @@ use crate::state::AppState;
 
 // Computed as 14.0 / sqrt(14.0^2 + 12.0^2)
 pub const CAMERA_SIN_ANGLE: f32 = 0.7592566;
+pub const MIN_VIEWPORT_HEIGHT: f32 = 2.5;
+pub const MAX_VIEWPORT_HEIGHT: f32 = 90.0;
 
 pub struct CameraPlugin;
 
@@ -153,7 +155,7 @@ fn pan_zoom_camera_system(
         }
     }
 
-    let move_speed = (map_cam.current_viewport_height * 1.2).clamp(10.0, 35.0);
+    let move_speed = (map_cam.current_viewport_height * 1.2).clamp(4.0, 90.0);
 
     if impulse_vec.length_squared() > 0.0 {
         // 1タップあたり約1.2ワールドユニット（およそ1ヘックスタイル分）のステップ移動
@@ -229,10 +231,12 @@ fn pan_zoom_camera_system(
 
     // 2. ズーム操作（マウスホイール）
     for ev in input.mouse_wheel.read() {
-        let zoom_factor = 1.8;
-        map_cam.target_viewport_height -= ev.y * zoom_factor;
+        let zoom_step = (map_cam.target_viewport_height * 0.12).clamp(0.4, 12.0);
+        map_cam.target_viewport_height -= ev.y * zoom_step;
     }
-    map_cam.target_viewport_height = map_cam.target_viewport_height.clamp(6.0, 36.0);
+    map_cam.target_viewport_height = map_cam
+        .target_viewport_height
+        .clamp(MIN_VIEWPORT_HEIGHT, MAX_VIEWPORT_HEIGHT);
 
     // 3. スムーズな補間 (LERP)
     let lerp_speed = 12.0;
