@@ -65,13 +65,15 @@ docs/
 │   ├── THIRD_PARTY_AND_TERRITORIAL_CLAIMS.md # 自発的失踪者・軍閥接触・調達・領土要求仕様書
 │   ├── VICTORY_AND_CRISIS_CONDITIONS.md    # 動的情勢推移・集合意識の処遇および終局仕様書
 │   └── WATER_AND_SALINITY_SYSTEM.md        # 水域・塩分濃度システム仕様書
-├── tech/                                   # 技術検討・アーキテクチャ仕様・実装設計（6件）
+├── tech/                                   # 技術検討・アーキテクチャ仕様・実装設計（8件）
 │   ├── AUTOMATION_EXECUTION_ARCHITECTURE.md # 自動化システム実行順序・実装アーキテクチャ仕様書
-│   ├── SYSTEM_ARCHITECTURE_AND_DEPENDENCIES.md # 全体実装依存関係・アーキテクチャ仕様書
 │   ├── BEVY_0_20_INTEGRATION_REVIEW.md     # Bevy 0.20 仕様照合・技術検討書
 │   ├── EXTERNAL_CRATE_EVALUATION.md        # 外部クレート利用・技術検討書
+│   ├── FALLBACK_LITE_SIMULATION_MODE.md    # 軽量シミュレーションモード検討書（回避案・副実装）
+│   ├── PERFORMANCE_OPTIMIZATION_ARCHITECTURE.md # パフォーマンス最適化アーキテクチャ仕様書（メイン方針）
 │   ├── RESOURCE_IMPLEMENTATION_BRIDGE.md   # 資源系 実装橋渡し案
-│   └── STARTUP_OPTIONS.md                  # 起動オプション・コマンドライン引数仕様書
+│   ├── STARTUP_OPTIONS.md                  # 起動オプション・コマンドライン引数仕様書
+│   └── SYSTEM_ARCHITECTURE_AND_DEPENDENCIES.md # 全体実装依存関係・アーキテクチャ仕様書
 ├── planning/                               # 開発計画・ロードマップ・課題管理
 │   ├── MASTER_IMPLEMENTATION_PLAN.md       # システム統合・全体実装計画書（Phase 1〜4ロードマップ）
 │   └── completed/                          # 完了済み計画書（8件）
@@ -481,6 +483,12 @@ docs/
 
 - **[tech/SYSTEM_ARCHITECTURE_AND_DEPENDENCIES.md](./tech/SYSTEM_ARCHITECTURE_AND_DEPENDENCIES.md)**：全体実装依存関係・アーキテクチャ仕様書
   - システム全体の6層アーキテクチャ（エンジン・空間・経済・軍事・動態・UI）、モジュール間依存関係マトリクス、およびボトムアップ実装ロードマップ。
+- **[tech/PERFORMANCE_OPTIMIZATION_ARCHITECTURE.md](./tech/PERFORMANCE_OPTIMIZATION_ARCHITECTURE.md)**：パフォーマンス最適化アーキテクチャ仕様書（メイン方針・プランA）
+  - ゲーム性を削らずに終盤負荷を抑える4大最適化戦略（遅延実体化、Dirty差分更新、動脈グラフ縮約、ステージ内並列化）と描画・ログ境界管理。
+  - 将来の部分差し替えに備える「計算過程と正規結果データの分離」「7ステージ別プロファイラ」設計規律。
+- **[tech/FALLBACK_LITE_SIMULATION_MODE.md](./tech/FALLBACK_LITE_SIMULATION_MODE.md)**：軽量シミュレーションモード検討書（回避案・副実装・プランB）
+  - 標準開発ラインでは実装せず、実測で閾値超過時のみ特定ドメインへ部分適用する粗視化（Simulation LOD）控え仕様。
+  - 細かい設計の戦略的傾向・手触りを残すドメイン別近似モデル、空間LODハイブリッド、および着工トリガー定義。
 - **[tech/BEVY_0_20_INTEGRATION_REVIEW.md](./tech/BEVY_0_20_INTEGRATION_REVIEW.md)**：Bevy 0.20 仕様照合・技術検討書
   - Bevy 0.20 新機能（Weak System Ordering、`Val::Em`/`Rem`、`FixedNode`、WESL、標準カメラ等）と現行実装の適合状況、およびUIレスポンシブ化・並列化等の拡張ロードマップ。
 - **[tech/EXTERNAL_CRATE_EVALUATION.md](./tech/EXTERNAL_CRATE_EVALUATION.md)**：外部クレート利用・技術検討書
